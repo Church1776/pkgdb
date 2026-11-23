@@ -1,13 +1,20 @@
-.defborder {
-  border: 2px;
+.edge {
+  border-width: 2px;
+  border-style: solid;
 }
-.width {
+.span {
   width: 100vw;
   max-width: 100%;
   min-width: 0;
 }
-.spacing {
+.align {
   margin: 0.0;
+  padding: 0rem 0rem;
+}
+.valign {
+  margin: 0.0
+}
+.halign {
   padding: 0rem 0rem;
 }
 .defs {
@@ -18,4 +25,19 @@
   min-width: 0;
   margin: 0.0;
   padding: 0rem 0rem;
+}
+.files {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 0px solid color-mix(in srgb, CanvasText 12%, Canvas);
+  border-radius: 0.0rem;
+}
+.note {
+  white-space: pre-line;
+  margin: 0.5rem 1rem;
+}
+.page {
+  margin: auto;
+  padding-left: 1px;
 }
