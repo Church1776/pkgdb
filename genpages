@@ -2,19 +2,23 @@
 
 args=("$@")
 targs=()
+tmpargs=()
 
 for arg in "${args[@]}"; do
+  echo "'$arg'"
   case $arg in
     --*) targs=("$arg");;
     -*) OPT_TYPE="short";;
     html) BUILD_MODE="html";;
-    *)echo "unknown option.";;
+    *) tmpargs+=("$arg");;
   esac
   if [[ "$OPT_TYPE" == "short" ]]; then
+    OPT_TYPE=""
     chars=(${(%s..)arg#-})
     for c in "${chars[@]}"; do
       case "$c" in
         a) targs+=("--all");;
+        c) targs+=("--classes");;
         d) targs+=("--delete");;
         h) targs+=("--help");;
         v) targs+=("--version");;
@@ -26,14 +30,14 @@ done
 for ta in "${(u)targs[@]}"; do
   case "${ta#--}" in
     all)  all_selected=1;;
-    fullpage*) HTML_FULLPAGE_CLASSES="${ta#*=}"; HTML_FULLPAGE_CLASSES="${HTML_FULLPAGE_CLASSES//,/ }";;
+    classes) classes_enabled=1;;
     delete) delete_indexes=1;;
     help)  printf '%s\n' \
-      'Usage: ./zpages [options]' \
+      'Usage: ./zpages [options] [elem:classname,classname2]' \
       '' \
       'Options:' \
       '  all        Generates all available repositories on the index file, even with no packages present in repo.' \
-      '  fullpage   Pass a comma seperated list of classes to add to the elements for formatting.' \
+      '  classes    Pass a comma seperated list of classes to add to the specified element for formatting.' \
       '  delete     Deletes all current index files in the database. Primarily used for testing.' \
       '  help       Prints this help message.' \
       '  version    Prints version information.'
@@ -41,10 +45,66 @@ for ta in "${(u)targs[@]}"; do
     version) printf '%s\n' \
       "${(U)0:t} Version 0.1.0"
       ;;
-    *) echo "Unknown argument: '$ta'";;
+    *) [[ -z "$classes_enabled" ]] && echo "Unknown option: '$ta'"
+      
+      ;;
   esac
 done
 unset targs
+
+if [[ "$classes_enabled" == "1" ]]; then
+  for tmparg in "${tmpargs[@]}"; do
+    case "$tmparg" in
+      all:*) tmparg="${tmparg//,/ }" ;ALL_CLASSES+=("${tmparg#*:}");;
+      article:*) tmparg="${tmparg//,/ }" ;ARTICLE_CLASSES+=("${tmparg#*:}");;
+      aside:*) tmparg="${tmparg//,/ }" ;ASIDE_CLASSES+=("${tmparg#*:}");;
+      body:*) tmparg="${tmparg//,/ }" ;BODY_CLASSES+=("${tmparg#*:}");;
+      div:*) tmparg="${tmparg//,/ }" ;DIV_CLASSES+=("${tmparg#*:}");;
+      footer:*) tmparg="${tmparg//,/ }" ;FOOTER_CLASSES+=("${tmparg#*:}");;
+      h1:*) tmparg="${tmparg//,/ }" ;H1_CLASSES+=("${tmparg#*:}");;
+      h2:*) tmparg="${tmparg//,/ }" ;H2_CLASSES+=("${tmparg#*:}");;
+      h3:*) tmparg="${tmparg//,/ }" ;H3_CLASSES+=("${tmparg#*:}");;
+      h4:*) tmparg="${tmparg//,/ }" ;H4_CLASSES+=("${tmparg#*:}");;
+      h5:*) tmparg="${tmparg//,/ }" ;H5_CLASSES+=("${tmparg#*:}");;
+      h6:*) tmparg="${tmparg//,/ }" ;H6_CLASSES+=("${tmparg#*:}");;
+      head:*) tmparg="${tmparg//,/ }" ;HEAD_CLASSES+=("${tmparg#*:}");;
+      header:*) tmparg="${tmparg//,/ }" ;HEADER_CLASSES+=("${tmparg#*:}");;
+      html:*) tmparg="${tmparg//,/ }" ;HTML_CLASSES+=("${tmparg#*:}");;
+      li:*) tmparg="${tmparg//,/ }" ;LI_CLASSES+=("${tmparg#*:}");;
+      main:*) tmparg="${tmparg//,/ }" ;MAIN_CLASSES+=("${tmparg#*:}");;
+      nav:*) tmparg="${tmparg//,/ }" ;NAV_CLASSES+=("${tmparg#*:}");;
+      ol:*) tmparg="${tmparg//,/ }" ;OL_CLASSES+=("${tmparg#*:}");;
+      section:*) tmparg="${tmparg//,/ }" ;SECTION_CLASSES+=("${tmparg#*:}");;
+      title:*) tmparg="${tmparg//,/ }" ;TITLE_CLASSES+=("${tmparg#*:}");;
+      ul:*) tmparg="${tmparg//,/ }" ;UL_CLASSES+=("${tmparg#*:}");;
+    esac
+  done
+  if [[ -n "$ALL_CLASSES" ]]; then
+    for aarg in "${ALL_CLASSES[@]}"; do
+      ARTICLE_CLASSES+=("$aarg")
+      ASIDE_CLASSES+=("$aarg")
+      BODY_CLASSES+=("$aarg")
+      DIV_CLASSES+=("$aarg")
+      FOOTER_CLASSES+=("$aarg")
+      H1_CLASSES+=("$aarg")
+      H2_CLASSES+=("$aarg")
+      H3_CLASSES+=("$aarg")
+      H4_CLASSES+=("$aarg")
+      H5_CLASSES+=("$aarg")
+      H6_CLASSES+=("$aarg")
+      HEAD_CLASSES+=("$aarg")
+      HEADER_CLASSES+=("$aarg")
+      HTML_CLASSES+=("$aarg")
+      LI_CLASSES+=("$aarg")
+      MAIN_CLASSES+=("$aarg")
+      NAV_CLASSES+=("$aarg")
+      OL_CLASSES+=("$aarg")
+      SECTION_CLASSES+=("$aarg")
+      TITLE_CLASSES+=("$aarg")
+      UL_CLASSES+=("$aarg")
+    done
+  fi
+fi
 if [[ ${zsh_eval_context[-1]} == file ]]; then
   printf '%s\n' \
   'This file is not meant to be sourced.' \
@@ -68,51 +128,56 @@ FIND_TYPE=""
 PAGE_NAME=""
 WEBPAGE=""
 DOCTYPE='<!DOCTYPE html>'
-HTML="<html class=\"$HTML_FULLPAGE_CLASSES\">"
-XHTML='</html>'
-HEAD="<head class=\"$HTML_FULLPAGE_CLASSES\">"
+
+ARTICLE="<article class=\"${ARTICLE_CLASSES[@]}\">"
+XARTICLE='</article>'
+ASIDE="<aside class=\"${ASIDE_CLASSES[@]}\">"
+XASIDE='</aside>'
+BODY="<body class=\"${BODY_CLASSES[@]}\">"
+XBODY='</body>'
+DIV="<div class=\"${DIV_CLASSES[@]}\">"
+XDIV='</div>'
+FOOTER="<footer class=\"${FOOTER_CLASSES[@]}\">"
+XFOOTER='</footer>'
+H1="<h1 class=\"${H1_CLASSES[@]}\">"
+XH1='</h1>'
+H2="<h2 class=\"${H2_CLASSES[@]}\">"
+XH2='</h2>'
+H3="<h3 class=\"${H3_CLASSES[@]}\">"
+XH3='</h3>'
+H4="<h4 class=\"${H4_CLASSES[@]}\">"
+XH4='</h4>'
+H5="<h5 class=\"${H5_CLASSES[@]}\">"
+XH5='</h5>'
+H6="<h6 class=\"${H6_CLASSES[@]}\">"
+XH6='</h6>'
+HEAD="<head class=\"${HEAD_CLASSES[@]}\">"
 XHEAD='</head>'
+HEADER="<header class=\"${HEADER_CLASSES[@]}\">"
+XHEADER='</header>'
+HTML="<html class=\"${HTML_CLASSES[@]}\">"
+XHTML='</html>'
+LI="<li class=\"${LI_CLASSES[@]}\">"
+XLI='</li>'
+MAIN="<main class=\"${MAIN_CLASSES[@]}\">"
+XMAIN='</main>'
+NAV="<nav class=\"${NAV_CLASSES[@]}\">"
+XNAV='</nav>'
+OL="<ol class=\"${OL_CLASSES[@]}\">"
+XOL='</ol>'
+SECTION="<section class=\"${SECTION_CLASSES[@]}\">"
+XSECTION='</section>'
+TITLE="<title class=\"${TITLE_CLASSES[@]}\">"
+XTITLE='</title>'
+UL="<ul class=\"${UL_CLASSES[@]}\">"
+XUL='</ul>'
+
 METADATA=()
 PAGE_CONTENTS=""
 while IFS= read -r line; do
   METADATA+=("$line")
 done < 'docs/html/metadata'
-TITLE="<title class=\"$HTML_FULLPAGE_CLASSES\">"
-XTITLE='</title>'
-BODY="<body class=\"$HTML_FULLPAGE_CLASSES\">"
-XBODY='</body>'
-H1="<h1 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH1='</h1>'
-H2="<h2 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH2='</h2>'
-H3="<h3 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH3='</h3>'
-H4="<h4 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH4='</h4>'
-H5="<h5 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH5='</h5>'
-H6="<h6 class=\"$HTML_FULLPAGE_CLASSES\">"
-XH6='</h6>'
-UL="<ul class=\"$HTML_FULLPAGE_CLASSES\">"
-XUL='</ul>'
-LI="<li class=\"$HTML_FULLPAGE_CLASSES\">"
-XLI='</li>'
-HEADER="<header class=\"$HTML_FULLPAGE_CLASSES\">"
-XHEADER='</header>'
-MAIN="<main class=\"$HTML_FULLPAGE_CLASSES\">"
-XMAIN='</main>'
-NAV="<nav class=\"$HTML_FULLPAGE_CLASSES\">"
-XNAV='</nav>'
-SECTION="<section class=\"$HTML_FULLPAGE_CLASSES\">"
-XSECTION='</section>'
-ARTICLE="<article class=\"$HTML_FULLPAGE_CLASSES\">"
-XARTICLE='</article>'
-ASIDE="<aside class=\"$HTML_FULLPAGE_CLASSES\">"
-XASIDE='</aside>'
-DIV="<div class=\"$HTML_FULLPAGE_CLASSES\">"
-XDIV='</div>'
-FOOTER="<footer class=\"$HTML_FULLPAGE_CLASSES\">"
-XFOOTER='</footer>'
+
 # Grab html head to set the page configs
 WEBDIRS=($(find . -maxdepth 1 -type d ! -name .git ! -name docs ! -name html ! -name pkg ! -name fonts | sed 's|\./||g' | sort))
 
