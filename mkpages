@@ -56,8 +56,7 @@ for ta in "${(u)targs[@]}"; do
     version) printf '%s\n' \
       "${(U)0:t} Version 0.1.0"
       ;;
-    *) [[ -z "$classes_enabled" ]] && echo "Unknown option: '$ta'"
-      
+    *) [[ -z "$classes_enabled" && "$#" -gt 0 ]] && echo "Unknown option: '$ta'"
       ;;
   esac
 done
@@ -118,13 +117,6 @@ if [[ "$classes_enabled" == "1" ]]; then
       UL_CLASSES+=("$aarg")
     done
   fi
-fi
-
-if [[ ${zsh_eval_context[-1]} == file ]]; then
-  printf '%s\n' \
-  'This file is not meant to be sourced.' \
-  'Execute this file for correct usage.'
-  return
 fi
 
 pkgdb_root="$(git rev-parse --show-toplevel)"
@@ -343,11 +335,13 @@ done
 
 if [[ "$SCRIPT" == 'toplevel' ]]; then
   mkpages
+  exit
 elif [[ "$#" -gt 0 ]]; then
-  unset -f mkpages
-  alias mkpages="$(git rev-parse --show-toplevel)/mkpages"
   printf '%s\n' \
   'Arguments not processed while sourcing file.' \
   '' \
   "Try: ${0:t} [-ac] [classes]"
 fi
+
+unset -f mkpages
+alias mkpages="$(git rev-parse --show-toplevel)/mkpages"
