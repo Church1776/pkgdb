@@ -2,6 +2,10 @@
   border-width: 2px;
   border-style: solid;
 }
+.bigedge {
+  border-width: 4px;
+  border-style: solid;
+}
 .maxw { max-width: 100%; }
 .minw { min-width: 0; }
 .
@@ -10,7 +14,9 @@
   max-width: 100%;
   min-width: 0;
 }
-.h2 { font-size: 2rem}
+
+.h1 { font-size: auto; color-scheme: dark; color: rgb(237, 194, 119);}
+.h2 { font-size: auto; color-scheme: dark; color: rgb(208, 208, 208);}
 
 .tmarg { margin-top: 0px;}
 .lmarg { margin-left: 0px;}
@@ -28,9 +34,9 @@
 .hpad { padding-left: 3px; padding-right: 3px;}
 .vpad { padding-top: 3px; padding-bottom: 3px;}
 
-.htmlmargin {
+.bodymargin {
   margin-top: 1%;
-  margin-left: 1%;
+  margin-left: 1.3%;
 }
 .margin {
   margin-top: 0px;
