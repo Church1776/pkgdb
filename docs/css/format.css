@@ -7,15 +7,53 @@
   max-width: 100%;
   min-width: 0;
 }
-.align {
-  margin: 0.0;
-  padding: 0rem 0rem;
+.title {
+  margin-left: 5rem;
 }
-.valign {
-  margin: 0.0
+.tmarg {
+  margin-top: 0px;
 }
-.halign {
-  padding: 1rem 0rem;
+.lmarg {
+  margin-left: 0px;
+}
+.rmarg {
+  margin-right: 0px;
+}
+.bmarg {
+  margin-bottom: 0px;
+}
+
+.tpad {
+  padding-top: 3px;
+}
+.lpad {
+  padding-left: 3px;
+}
+.rpad {
+  padding-right: 3px;
+}
+.bpad {
+  padding-bottom: 3px;
+}
+
+.htmlmargin {
+  margin-top: 1%;
+  margin-left: 1%;
+}
+.margin {
+  margin-top: 0px;
+  margin-left: 0px;
+  margin-right: 0px;
+  margin-bottom: 0px;
+}
+.padding {
+  padding-top: 3px;
+  padding-left: 3px;
+  padding-right: 3px;
+  padding-bottom: 3px;
+}
+.noline {
+  a { text-decoration: none;}
 }
 .defs {
   border-style: solid;
@@ -37,9 +75,9 @@
 .files {
   list-style: none; 
   a {
-    color: LinkText;
+    color: rgb(159, 149, 225);
     &:hover {
-      color: color-mix(in srgb, CanvasText 90%, Canvas);
+      color: color-mix(in srgb, rgb(216, 200, 253), #FFFFFFFF );
     }
   }
 }

@@ -66,6 +66,7 @@ unset targs
 if [[ "$classes_enabled" == "1" ]]; then
   for tmparg in "${tmpargs[@]}"; do
     case "$tmparg" in
+      a:*) tmparg="${tmparg//,/ }" ;A_CLASSES+=("${tmparg#*:}");;
       all:*) tmparg="${tmparg//,/ }" ;ALL_CLASSES+=("${tmparg#*:}");;
       article:*) tmparg="${tmparg//,/ }" ;ARTICLE_CLASSES+=("${tmparg#*:}");;
       aside:*) tmparg="${tmparg//,/ }" ;ASIDE_CLASSES+=("${tmparg#*:}");;
@@ -93,6 +94,7 @@ if [[ "$classes_enabled" == "1" ]]; then
   done
   if [[ -n "$ALL_CLASSES" ]]; then
     for aarg in "${ALL_CLASSES[@]}"; do
+      A_CLASSES+=("$aarg")
       ARTICLE_CLASSES+=("$aarg")
       ASIDE_CLASSES+=("$aarg")
       BODY_CLASSES+=("$aarg")
@@ -142,6 +144,8 @@ PAGE_NAME=""
 WEBPAGE=""
 DOCTYPE='<!DOCTYPE html>'
 
+A="<a class=\"${A_CLASSES[@]}\">"
+XA='</a>'
 ARTICLE="<article class=\"${ARTICLE_CLASSES[@]}\">"
 XARTICLE='</article>'
 ASIDE="<aside class=\"${ASIDE_CLASSES[@]}\">"
@@ -270,7 +274,7 @@ fi
       *Repository)
         WEBPAGE+="$(echo "${padding}${H2}Files${XH2}")\n"
         WEBPAGE+="$(echo "${padding}${UL}")\n"
-        WEBPAGE+="$(echo "${padding}${__}${LI}<a href=\"../\">../</a>${XLI}")\n"
+        WEBPAGE+="$(echo "${padding}${__}${LI}${A//\">/\" href=\"../\">}../${XA}${XLI}")\n"
         WEBPAGE+="$(echo "${padding}${XUL}")\n"
         ;;
     esac
@@ -289,7 +293,7 @@ fi
           [[ -z "$all_selected" ]] && continue
         fi
 
-        WEBPAGE+="${padding}${LI}<a href=\"${pc}\">${pc}</a>${XLI}\n"
+        WEBPAGE+="${padding}${LI}${A//\">/\" href=\"${pc}\">}${pc}${XA}${XLI}\n"
       done
     
       padding="${padding#"$__"}"
@@ -312,7 +316,7 @@ fi
       WEBPAGE+="$(echo "${padding}${UL}")\n"
       padding+="$__"
       for rmc in "${repo_main_contents[@]}"; do
-        WEBPAGE+="${padding}${LI}<a href=\"${rmc}\">${rmc}</a>${XLI}\n"
+        WEBPAGE+="${padding}${LI}${A//\">/\" href=\"${rmc}\">}${rmc}${XA}${XLI}\n"
       done
       padding="${padding#"$__"}"
       WEBPAGE+="$(echo "${padding}${XUL}")\n"
