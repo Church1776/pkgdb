@@ -2,39 +2,31 @@
   border-width: 2px;
   border-style: solid;
 }
+.maxw { max-width: 100%; }
+.minw { min-width: 0; }
+.
 .span {
   width: 100vw;
   max-width: 100%;
   min-width: 0;
 }
-.title {
-  margin-left: 5rem;
-}
-.tmarg {
-  margin-top: 0px;
-}
-.lmarg {
-  margin-left: 0px;
-}
-.rmarg {
-  margin-right: 0px;
-}
-.bmarg {
-  margin-bottom: 0px;
-}
+.h2 { font-size: 2rem}
 
-.tpad {
-  padding-top: 3px;
-}
-.lpad {
-  padding-left: 3px;
-}
-.rpad {
-  padding-right: 3px;
-}
-.bpad {
-  padding-bottom: 3px;
-}
+.tmarg { margin-top: 0px;}
+.lmarg { margin-left: 0px;}
+.rmarg { margin-right: 0px;}
+.bmarg { margin-bottom: 0px;}
+
+.hmarg { margin-left: 0px;  margin-right: 0px;}
+.vmarg { margin-top: 0px;  margin-bottom: 0px;}
+
+.tpad { padding-top: 3px;}
+.lpad { padding-left: 3px;}
+.rpad { padding-right: 3px;}
+.bpad { padding-bottom: 3px;}
+
+.hpad { padding-left: 3px; padding-right: 3px;}
+.vpad { padding-top: 3px; padding-bottom: 3px;}
 
 .htmlmargin {
   margin-top: 1%;
@@ -45,6 +37,12 @@
   margin-left: 0px;
   margin-right: 0px;
   margin-bottom: 0px;
+}
+.nomargin {
+  margin: 0px 0px 0px 0px;
+}
+.nopadding {
+  padding: 0px 0px 0px 0px;
 }
 .padding {
   padding-top: 3px;
