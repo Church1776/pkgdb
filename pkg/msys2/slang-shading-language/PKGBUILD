@@ -1,0 +1,43 @@
+pkgbase=
+pkgdesc=
+pkgname="slang"
+pkgver=
+pkgrel=
+arch=
+#epoch=1
+license=
+url=
+
+LATEST_DUMP="$(curl --silent https://api.github.com/repos/shader-slang/slang/releases/latest)"
+PKG_NAME="$(echo "$LATEST_DUMP" | jq -r '.assets[].name | select(test("windows-x86_64.tar.gz"))')"
+PKG_VERSION=$(echo "$LATEST_DUMP" | jq -r '.name')
+
+
+
+echo "$PKG_VERSION"
+
+if [ -f 'version' ]; then
+	READ_LINE=0
+	while IFS= read -r line; do
+		if [ "$READ_LINE" = 0 ]; then
+			CACHED_VERSION="$line"
+		fi
+		READ_LINE=$(( READ_LINE + 1))
+		if [ "$READ_LINE" = 2 ]; then
+			CACHED_VERSION=""
+		fi
+	done < version
+else
+  CACHED_VERSION=""
+fi
+echo "$READ_LINE"
+if [ $PKG_VERSION -ot $CACHED_VERSION ]; then
+	printf '%s\n' \
+	'Package is up to date with latest.' \
+	'Exiting'
+  exit
+fi
+
+printf '%s\n' "$PKG_VERSION" > version
+
+exit
