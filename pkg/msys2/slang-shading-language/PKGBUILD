@@ -1,29 +1,63 @@
 pkgbase=
 pkgdesc=
-pkgname="slang"
+pkgname=
 pkgver=
 pkgrel=
-arch=
+arch=('x86_64'  'aarch64')
 #epoch=1
 license=
 url=
 
+pkgtools=()
+DEPENDANCIES=('curl'  'gzip'  'gunzip'  'jq')
+for dep in "${DEPENDANCIES[@]}"; do
+	if command -v "$dep" >/dev/null 2>&1; then
+		continue
+	fi
+	pkgtools+=("$dep")
+done
+
+if [[ -n "${pkgtools[@]}" ]]; then
+	printf '%s\n' \
+	'Tools needed to build package:' \
+	"${pkgtools[@]}" \
+	'Exiting.'
+	exit
+fi
+
 LATEST_DUMP="$(curl --silent https://api.github.com/repos/shader-slang/slang/releases/latest)"
-PKG_NAME="$(echo "$LATEST_DUMP" | jq -r '.assets[].name | select(test("windows-x86_64.tar.gz"))')"
-PKG_VERSION=$(echo "$LATEST_DUMP" | jq -r '.name')
+PKG_VERSION=$(echo "$LATEST_DUMP" | jq -r '.tag_name')
 
+pkgos=('windows')
+pkgzip=('gzip' 'zip' 'xz')
+pkgdebug=0
 
+PKG_ASSETS=()
+for a in ${arch[@]}; do
+	if [[ "$pkgdebug" == 0 ]]; then
+		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\") | not)")"
+	else
+		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\"))")"
+	fi
+	PKG_ASSETS+=("$tmp_asset")
+done
 
-echo "$PKG_VERSION"
+	PKG_NAME="$(echo "$LATEST_DUMP" | jq -r '.assets[].name | select(test("windows-x86_64.tar.gz"))')"
 
-if [ -f 'version' ]; then
+echo "$LATEST_DUMP" > 'curl.latest.json'
+printf '%s\n' 'Assets available:' "${PKG_ASSETS[@]}"
+echo "Package Name: $PKG_NAME"
+echo "Latest Version: $PKG_VERSION"
+
+if [[ -f 'version' ]]; then
 	READ_LINE=0
 	while IFS= read -r line; do
-		if [ "$READ_LINE" = 0 ]; then
+		if [[ "$READ_LINE" = 0 ]]; then
 			CACHED_VERSION="$line"
 		fi
 		READ_LINE=$(( READ_LINE + 1))
-		if [ "$READ_LINE" = 2 ]; then
+		if [[ "$READ_LINE" = 2 ]]; then
+			echo "Error for cached value in 'version' file."
 			CACHED_VERSION=""
 		fi
 	done < version
@@ -31,13 +65,16 @@ else
   CACHED_VERSION=""
 fi
 echo "$READ_LINE"
-if [ $PKG_VERSION -ot $CACHED_VERSION ]; then
+if [[ "$PKG_VERSION" < "$CACHED_VERSION" || "$PKG_VERSION" == "$CACHED_VERSION" ]]; then
 	printf '%s\n' \
 	'Package is up to date with latest.' \
 	'Exiting'
   exit
 fi
 
+echo "Building package: "
+
+echo "Package built successfully."
 printf '%s\n' "$PKG_VERSION" > version
 
 exit
