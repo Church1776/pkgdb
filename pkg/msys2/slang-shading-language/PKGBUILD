@@ -8,24 +8,24 @@ arch=('x86_64'  'aarch64')
 license=
 url=
 
-pkgtools=()
-DEPENDANCIES=('curl'  'gzip'  'gunzip'  'jq')
-for dep in "${DEPENDANCIES[@]}"; do
+tooldeps=()
+TOOL_DEPENDANCIES=('pacboy' 'curl'  'gzip'  'gunzip'  'jq')
+for dep in "${TOOL_DEPENDANCIES[@]}"; do
 	if command -v "$dep" >/dev/null 2>&1; then
 		continue
 	fi
-	pkgtools+=("$dep")
+	tooldeps+=("$dep")
 done
 
-if [[ -n "${pkgtools[@]}" ]]; then
+if [[ -n "${tooldeps[@]}" ]]; then
 	printf '%s\n' \
 	'Tools needed to build package:' \
-	"${pkgtools[@]}" \
+	"${tooldeps[@]}" \
 	'Exiting.'
 	exit
 fi
 
-LATEST_DUMP="$(curl --silent https://api.github.com/repos/shader-slang/slang/releases/latest)"
+LATEST_DUMP="$(curl --fail --silent --show-error  https://api.github.com/repos/shader-slang/slang/releases/latest)"
 PKG_VERSION=$(echo "$LATEST_DUMP" | jq -r '.tag_name')
 
 pkgos=('windows')
@@ -34,18 +34,20 @@ pkgdebug=0
 
 PKG_ASSETS=()
 for a in ${arch[@]}; do
+	tmp_asset=""
 	if [[ "$pkgdebug" == 0 ]]; then
-		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\") | not)")"
+		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name | test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\") | not)")"
 	else
-		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\"))")"
+		tmp_asset="$(echo "$LATEST_DUMP" | jq -r ".assets[] | select(.name | test(\"$pkgos\")) | select(.name | test(\"$a\")) | select(.name | test(\"debug\"))")"
 	fi
 	PKG_ASSETS+=("$tmp_asset")
 done
+tmp_asset=""
 
 	PKG_NAME="$(echo "$LATEST_DUMP" | jq -r '.assets[].name | select(test("windows-x86_64.tar.gz"))')"
 
 echo "$LATEST_DUMP" > 'curl.latest.json'
-printf '%s\n' 'Assets available:' "${PKG_ASSETS[@]}"
+printf '%s\n' 'Assets available:' "$(echo ${PKG_ASSETS[@]} | jq -r '.name')"
 echo "Package Name: $PKG_NAME"
 echo "Latest Version: $PKG_VERSION"
 
